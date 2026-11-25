@@ -51,17 +51,17 @@ import { getFunctions, httpsCallable } from "firebase/functions";
 
 // --- IMPORTATIONS STRIPE ---
 import { loadStripe } from '@stripe/stripe-js';
-import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 
-// ⚠️ REMPLACE CECI PAR LA CONFIGURATION DE TON PROJET FIREBASE ⚠️
+// Configuration Firebase via variables d'environnement (.env)
 const firebaseConfig = {
-  apiKey: "AIzaSyAOdjYDtgtyOnf1sZM0wZgJ8_8YkaXgnzU",
-  authDomain: "walkmoney-1cdad.firebaseapp.com",
-  projectId: "walkmoney-1cdad",
-  storageBucket: "walkmoney-1cdad.firebasestorage.app",
-  messagingSenderId: "996207167634",
-  appId: "1:996207167634:web:a34a2bab2c7ea97eb47e4b",
-  measurementId: "G-8LVXXK4T9C" // N'oublie pas cette ligne pour le web
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);
@@ -69,8 +69,9 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const functions = getFunctions(app);
 
-// Clé publique Stripe
-const stripePromise = loadStripe("pk_test_51Sf3KIJmX9VkIHA6dTDUanwaG5w8v6wwdqryF4e42PDjd2yR1RkVc5SUay2fOQVDb1vkByBW9CBFejiryPtDcFqG00sCZ9K4gE");
+// Clé publique Stripe via variable d'environnement (.env)
+const stripePublicKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+const stripePromise = stripePublicKey ? loadStripe(stripePublicKey) : null;
 
 // ==========================================
 // 🧭 BARRE DE NAVIGATION (HEADER)
@@ -4474,7 +4475,7 @@ function LoyaltyRulesManager({ rules, setRules }) {
 // ==========================================
 // 🏪 FORMULAIRE DE CRÉATION DE MAGASIN
 // ==========================================
-function CheckoutForm({ user }) {
+function CheckoutForm({ user, customerId }) {
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
@@ -4491,6 +4492,7 @@ function CheckoutForm({ user }) {
   const [selectedMultiplier, setSelectedMultiplier] = useState(1.2);
   const [enablePremiumAdBoost, setEnablePremiumAdBoost] = useState(false);
   const [enableGoldStore, setEnableGoldStore] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   // Nouveau state pour la fidélité
   const [loyaltyRules, setLoyaltyRules] = useState([]);
@@ -4500,6 +4502,7 @@ function CheckoutForm({ user }) {
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
     let fixedCost = 0.0;
@@ -4525,107 +4528,124 @@ function CheckoutForm({ user }) {
     setVariableFeePer100(rate + fee);
   }, [enableCashback, cashbackRate, enableVisibilityBoost, selectedMultiplier, enablePremiumAdBoost, enableGoldStore]);
 
+  const geocodeAddressOrThrow = async (rawAddress) => {
+    const trimmed = rawAddress.trim();
+    if (!trimmed) {
+      throw new Error("Veuillez saisir une adresse complète.");
+    }
+
+    const nomRes = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(trimmed)}&format=json&limit=1`
+    );
+    if (!nomRes.ok) {
+      throw new Error("Impossible de vérifier l'adresse pour le moment. Veuillez réessayer.");
+    }
+
+    const nomData = await nomRes.json();
+    if (!Array.isArray(nomData) || nomData.length === 0) {
+      throw new Error("Adresse introuvable. Veuillez préciser le numéro, la rue et la ville.");
+    }
+
+    const lat = parseFloat(nomData[0].lat);
+    const lng = parseFloat(nomData[0].lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      throw new Error("Coordonnées géographiques invalides pour cette adresse.");
+    }
+
+    return { lat, lng };
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!stripe || !elements || !user) return;
+    if (!stripe || !elements || !user || !customerId) return;
+
+    if (!acceptedTerms) {
+      setErrorMsg("Vous devez accepter les CGV et la facturation automatique pour continuer.");
+      return;
+    }
+
     setIsLoading(true);
     setErrorMsg('');
+    setSuccessMsg('');
 
-    let currentStep = 'initialisation';
     try {
-      currentStep = 'stripe.createPaymentMethod';
-      const cardElement = elements.getElement(CardElement);
-      const { error, paymentMethod } = await stripe.createPaymentMethod({
-        type: 'card',
-        card: cardElement,
-      });
+      // 1. Géocodage strict avant toute validation de paiement
+      const { lat, lng } = await geocodeAddressOrThrow(address);
 
-      if (error) throw new Error(error.message);
-
-      currentStep = 'httpsCallable(createStripeShop)';
-      const createStripeShopFunc = httpsCallable(functions, 'createStripeShop');
-      const result = await createStripeShopFunc({
-        paymentMethodId: paymentMethod.id,
-        email: user.email,
-        name: storeName,
-        is_visibility_boost_enabled: enableGoldStore,
-      });
-
-      const stripeCustomerId = result.data.customerId;
-      const subscriptionItemId = result.data.subscriptionItemId;
-
-      let lat = 48.8566;
-      let lng = 2.3522;
-      try {
-        currentStep = 'nominatim.geocode';
-        const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json`);
-        const nomData = await nomRes.json();
-        if (nomData && nomData.length > 0) {
-          lat = parseFloat(nomData[0].lat);
-          lng = parseFloat(nomData[0].lon);
-        }
-      } catch (err) {
-        console.warn("Erreur Nominatim:", err);
+      // 2. Validation des champs du PaymentElement (SCA / 3DS / cartes / wallets)
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        throw new Error(submitError.message || "Veuillez vérifier vos informations de paiement.");
       }
 
-      currentStep = 'firestore.addDoc(stores)';
-      await addDoc(collection(db, "stores"), {
-        name: storeName,
-        address: address,
-        description: description,
-        phone: phone,
-        category: category,
-        coordinates: new GeoPoint(lat, lng),
-        latitude: lat,
-        longitude: lng,
-        loyalty_rules: loyaltyRules, // Sauvegarde des règles de fidélité !
-
-        is_cashback_enabled: enableCashback,
-        cashback_rate: enableCashback ? (parseFloat(cashbackRate) / 100.0) : 0.0,
-        is_visibility_boost_enabled: enableVisibilityBoost,
-        lame_point_multiplier: enableVisibilityBoost ? parseFloat(selectedMultiplier) : 1.0,
-        is_premium_ad_boost_enabled: enablePremiumAdBoost,
-        is_gold_store_enabled: enableGoldStore,
-
-        owner_id: user.uid,
-        stripe_customer_id: stripeCustomerId,
-        stripe_meter_id: subscriptionItemId,
-        auto_billing_enabled: true,
-        current_month_debt: monthlyFixedCost,
-        totalAmountSpentByUser: 0.0,
-        totalCashbackGiven: 0.0,
-        created_at: serverTimestamp(),
+      const { error: confirmError, setupIntent } = await stripe.confirmSetup({
+        elements,
+        redirect: 'if_required',
+        confirmParams: {
+          return_url: window.location.href,
+        },
       });
 
-      alert("🎉 Magasin créé avec succès !");
-      navigate('/walkmoney/dashboard');
+      if (confirmError) {
+        throw new Error(confirmError.message || "La validation du moyen de paiement a échoué.");
+      }
+      if (!setupIntent || setupIntent.status !== 'succeeded') {
+        throw new Error("Le moyen de paiement n'a pas pu être confirmé.");
+      }
 
+      // 3. Création atomique côté Cloud Function (Stripe Subscription + Firestore + compensation)
+      const createStripeShopFunc = httpsCallable(functions, 'createStripeShop');
+      await createStripeShopFunc({
+        setupIntentId: setupIntent.id,
+        customerId,
+        email: user.email,
+        name: storeName.trim(),
+        address: address.trim(),
+        phone: phone.trim(),
+        category: category.trim(),
+        description: description.trim(),
+        lat,
+        lng,
+        acceptTerms: true,
+        loyaltyRules,
+        enableCashback,
+        cashbackRate: enableCashback ? parseFloat(cashbackRate) : 0,
+        enableVisibilityBoost,
+        selectedMultiplier: enableVisibilityBoost ? parseFloat(selectedMultiplier) : 1.0,
+        enablePremiumAdBoost,
+        enableGoldStore,
+      });
+
+      setSuccessMsg("Magasin créé avec succès ! Redirection vers votre tableau de bord...");
+      setTimeout(() => {
+        navigate('/walkmoney/dashboard');
+      }, 1200);
     } catch (err) {
-      const errorDetails = {
-        step: currentStep,
-        name: err?.name,
-        code: err?.code,
-        message: err?.message,
-        details: err?.details,
-        customData: err?.customData,
-        stack: err?.stack,
-      };
-      console.error(`❌ Erreur création magasin à l'étape [${currentStep}] :`, errorDetails, err);
-
-      const parts = [
-        `Étape : ${currentStep}`,
-        err?.code ? `Code : ${err.code}` : null,
-        `Message : ${err?.message || "Une erreur est survenue lors de la création."}`,
-        err?.details ? `Détails : ${typeof err.details === 'string' ? err.details : JSON.stringify(err.details)}` : null,
-      ].filter(Boolean);
-      setErrorMsg(parts.join(' | '));
+      if (import.meta.env.DEV) {
+        console.error('❌ Erreur création magasin :', err);
+      }
+      const userMessage =
+        err?.message && !String(err.message).includes('internal')
+          ? err.message
+          : "Une erreur est survenue lors de la création du magasin. Veuillez réessayer.";
+      setErrorMsg(userMessage);
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {errorMsg && <div style={{ backgroundColor: '#fee2e2', color: '#ef4444', padding: '10px', borderRadius: '8px' }}>{errorMsg}</div>}
+      {errorMsg && (
+        <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px', borderRadius: '8px', fontSize: '14px' }}>
+          {errorMsg}
+        </div>
+      )}
+      {successMsg && (
+        <div role="status" style={{ backgroundColor: '#dcfce7', color: '#166534', padding: '12px', borderRadius: '8px', fontSize: '14px', fontWeight: 'bold' }}>
+          {successMsg}
+        </div>
+      )}
 
       <h2 style={sectionTitleStyle}>1. Informations Générales</h2>
       <div style={cardStyle}>
@@ -4684,13 +4704,27 @@ function CheckoutForm({ user }) {
       <div style={{ padding: '15px', backgroundColor: '#1e293b', borderRadius: '8px', border: '1px solid #334155' }}>
         <p style={{ color: 'white', marginBottom: '15px', fontSize: '14px' }}>Stripe Sécurisé (Facturation auto mensuelle)</p>
         <div style={{ padding: '15px', backgroundColor: '#0f172a', borderRadius: '8px' }}>
-          <CardElement options={cardStyleOptions} />
+          <PaymentElement />
         </div>
       </div>
 
-      <button type="submit" disabled={!stripe || isLoading} style={{
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', color: '#cbd5e1', fontSize: '13px', cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={acceptedTerms}
+          onChange={e => setAcceptedTerms(e.target.checked)}
+          required
+          style={{ marginTop: '3px' }}
+        />
+        <span>
+          J'accepte les Conditions Générales de Vente et j'autorise la facturation automatique mensuelle de mes abonnements et commissions via Stripe.
+        </span>
+      </label>
+
+      <button type="submit" disabled={!stripe || !elements || isLoading || !acceptedTerms} style={{
         padding: '16px', backgroundColor: '#10b981', color: 'white', fontWeight: 'bold',
-        border: 'none', borderRadius: '8px', cursor: isLoading ? 'not-allowed' : 'pointer', fontSize: '16px'
+        border: 'none', borderRadius: '8px', cursor: (!stripe || isLoading || !acceptedTerms) ? 'not-allowed' : 'pointer', fontSize: '16px',
+        opacity: (!stripe || isLoading || !acceptedTerms) ? 0.7 : 1,
       }}>
         {isLoading ? "Création en cours..." : "Valider et Payer"}
       </button>
@@ -4699,6 +4733,37 @@ function CheckoutForm({ user }) {
 }
 
 function CreateStorePage({ user }) {
+  const [setupData, setSetupData] = useState(null);
+  const [initError, setInitError] = useState('');
+
+  useEffect(() => {
+    if (!user || !stripePromise) return;
+    let isMounted = true;
+
+    const initPaymentSession = async () => {
+      try {
+        setInitError('');
+        const createSetupIntent = httpsCallable(functions, 'createStoreSetupIntent');
+        const res = await createSetupIntent({ email: user.email });
+        if (isMounted) {
+          setSetupData(res.data);
+        }
+      } catch (err) {
+        if (import.meta.env.DEV) {
+          console.error('❌ Erreur initialisation SetupIntent :', err);
+        }
+        if (isMounted) {
+          setInitError("Impossible d'initialiser le module de paiement sécurisé. Veuillez recharger la page.");
+        }
+      }
+    };
+
+    initPaymentSession();
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
+
   if (!user) return <Navigate to="/walkmoney/auth" replace />;
 
   return (
@@ -4706,9 +4771,35 @@ function CreateStorePage({ user }) {
       <div style={{ maxWidth: '600px', margin: '0 auto' }}>
         <h1 style={{ color: '#00bcd4', marginBottom: '10px' }}>Créer un nouveau Magasin</h1>
         <p style={{ color: '#94a3b8', marginBottom: '30px' }}>Associé au compte pro : <strong>{user.email}</strong></p>
-        <Elements stripe={stripePromise}>
-          <CheckoutForm user={user} />
-        </Elements>
+        {!stripePromise ? (
+          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px', borderRadius: '8px' }}>
+            Configuration Stripe manquante (VITE_STRIPE_PUBLIC_KEY).
+          </div>
+        ) : initError ? (
+          <div style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px', borderRadius: '8px' }}>
+            {initError}
+          </div>
+        ) : !setupData?.clientSecret ? (
+          <div style={{ color: '#94a3b8', padding: '20px 0' }}>Initialisation du paiement sécurisé...</div>
+        ) : (
+          <Elements
+            stripe={stripePromise}
+            options={{
+              clientSecret: setupData.clientSecret,
+              appearance: {
+                theme: 'night',
+                variables: {
+                  colorPrimary: '#00bcd4',
+                  colorBackground: '#0f172a',
+                  colorText: '#ffffff',
+                  borderRadius: '8px',
+                },
+              },
+            }}
+          >
+            <CheckoutForm user={user} customerId={setupData.customerId} />
+          </Elements>
+        )}
       </div>
     </div>
   );
@@ -5161,7 +5252,6 @@ const simRowStyle = { display: 'flex', justifyContent: 'space-between', color: '
 const statCardStyle = { flex: '1', minWidth: '150px', backgroundColor: '#1e293b', padding: '20px', borderRadius: '12px', border: '1px solid #334155', display: 'flex', flexDirection: 'column', alignItems: 'center' };
 const statCardTitle = { color: '#94a3b8', fontSize: '12px', marginBottom: '10px', textAlign: 'center' };
 const statCardValue = { fontSize: '24px', fontWeight: 'bold' };
-const cardStyleOptions = { style: { base: { color: '#ffffff', fontFamily: 'Arial, sans-serif', fontSmoothing: 'antialiased', fontSize: '16px', '::placeholder': { color: '#64748b' } }, invalid: { color: '#fa755a', iconColor: '#fa755a' } } };
 const siteFooterStyle = { borderTop: '1px solid #334155', marginTop: '40px', padding: '20px 20px 30px', backgroundColor: '#0f172a' };
 const siteFooterInnerStyle = { maxWidth: '1100px', margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'space-between', alignItems: 'center' };
 const siteFooterLinksStyle = { display: 'flex', gap: '16px', flexWrap: 'wrap' };
