@@ -8,20 +8,6 @@ import {
   NutriZenTermsOfServicePage,
   NutriZenEulaPage
 } from './NutriZen';
-import {
-  WikiCardPage,
-  WikiCardLegalDocsPage,
-  WikiCardPrivacyPolicyPage,
-  WikiCardTermsOfServicePage,
-  WikiCardEulaPage
-} from './WikiCard';
-import {
-  WordBuildPage,
-  WordBuildLegalDocsPage,
-  WordBuildPrivacyPolicyPage,
-  WordBuildTermsOfServicePage,
-  WordBuildEulaPage
-} from './WordBuild';
 
 // --- IMPORTATIONS FIREBASE ---
 import { initializeApp } from "firebase/app";
@@ -147,17 +133,6 @@ function Home({ user }) {
             </Link>
           </div>
 
-          <div className="app-card" style={{ border: '1px solid #ef4444' }}>
-            <h3 style={{ color: '#ef4444' }}>GeoHunt</h3>
-            <span className="tag" style={{ backgroundColor: '#ef4444', color: 'white', padding: '5px 10px', borderRadius: '5px', fontSize: '12px' }}>Radar GPS &amp; Survie Multijoueur</span>
-            <p style={{ marginTop: '15px', marginBottom: '20px' }}>
-              Traquez, survivez et gagnez de l'argent réel ! Jeu multijoueur basé sur votre position GPS en temps réel. Serez-vous le prédateur ou la proie ?
-            </p>
-            <Link to="/geohunt" style={{ ...btnPrimaryStyle, display: 'inline-block', width: '100%', textAlign: 'center', boxSizing: 'border-box', backgroundColor: '#ef4444' }}>
-              Ouvrir GeoHunt
-            </Link>
-          </div>
-
           <div className="app-card" style={{ border: '1px solid #f59e0b' }}>
             <h3 style={{ color: '#f59e0b' }}>Playfun</h3>
             <span className="tag" style={{ backgroundColor: '#f59e0b', color: 'white', padding: '5px 10px', borderRadius: '5px', fontSize: '12px' }}>+35 Jeux de Soirée • Visio &amp; IA</span>
@@ -177,28 +152,6 @@ function Home({ user }) {
             </p>
             <Link to="/nutrizen" style={{ ...btnPrimaryStyle, display: 'inline-block', width: '100%', textAlign: 'center', boxSizing: 'border-box', backgroundColor: '#10b981' }}>
               Ouvrir NutriZen
-            </Link>
-          </div>
-
-          <div className="app-card" style={{ border: '1px solid #6366f1' }}>
-            <h3 style={{ color: '#6366f1' }}>WikiCard</h3>
-            <span className="tag" style={{ backgroundColor: '#6366f1', color: 'white', padding: '5px 10px', borderRadius: '5px', fontSize: '12px' }}>Wikipedia TCG &amp; Duels IA</span>
-            <p style={{ marginTop: '15px', marginBottom: '20px' }}>
-              Jeu de cartes à collectionner innovant où chaque carte est générée à partir d'un véritable article Wikipédia. Rareté dynamique par vues réelles, boosters 3D, combats de quiz IA et guildes.
-            </p>
-            <Link to="/wikicard" style={{ ...btnPrimaryStyle, display: 'inline-block', width: '100%', textAlign: 'center', boxSizing: 'border-box', backgroundColor: '#6366f1' }}>
-              Ouvrir WikiCard
-            </Link>
-          </div>
-
-          <div className="app-card" style={{ border: '1px solid #0ea5e9' }}>
-            <h3 style={{ color: '#38bdf8' }}>WordBuild</h3>
-            <span className="tag" style={{ backgroundColor: '#0ea5e9', color: 'white', padding: '5px 10px', borderRadius: '5px', fontSize: '12px' }}>Simulation Géopolitique &amp; Vie IA</span>
-            <p style={{ marginTop: '15px', marginBottom: '20px' }}>
-              Monde bac à sable persistant où vous interagissez en langage naturel tout en alternant entre la gestion d'une nation entière sur un globe 3D (Président) et la vie quotidienne d'un habitant (Citoyen).
-            </p>
-            <Link to="/wordbuild" style={{ ...btnPrimaryStyle, display: 'inline-block', width: '100%', textAlign: 'center', boxSizing: 'border-box', backgroundColor: '#0ea5e9' }}>
-              Ouvrir WordBuild
             </Link>
           </div>
         </div>
@@ -4001,11 +3954,6 @@ const legalApps = {
     label: 'QuizBot (QuizQI)',
     color: '#8b5cf6'
   },
-  geohunt: {
-    name: 'GeoHunt',
-    label: 'GeoHunt (Radar de Survie GPS & Récompenses)',
-    color: '#ef4444'
-  },
   playfun: {
     name: 'Playfun',
     label: 'Playfun (Jeux de Soirée & Société)',
@@ -4021,16 +3969,6 @@ const legalApps = {
     label: 'NutriZen (ex-ProjetCalo)',
     color: '#10b981'
   },
-  wikicard: {
-    name: 'WikiCard',
-    label: 'WikiCard (Wikipedia TCG & Duels IA)',
-    color: '#6366f1'
-  },
-  wordbuild: {
-    name: 'WordBuild',
-    label: 'WordBuild (Projet WorldBuildr • Simulation Géopolitique & Vie IA)',
-    color: '#0ea5e9'
-  },
 };
 
 function LegalPage({ type }) {
@@ -4044,11 +3982,6 @@ function LegalPage({ type }) {
   // Si l'application demandée est QuizBot ou QuizQI, afficher les documents juridiques officiels complets
   if (appSlug === 'quizbot' || appSlug === 'quizqi') {
     return type === 'privacy' ? <QuizBotPrivacyPolicyPage /> : <QuizBotTermsOfServicePage />;
-  }
-
-  // Si l'application demandée est GeoHunt, afficher les documents juridiques officiels complets
-  if (appSlug === 'geohunt') {
-    return type === 'privacy' ? <GeoHuntPrivacyPolicyPage /> : <GeoHuntTermsOfServicePage />;
   }
 
   // Si l'application demandée est Playfun, afficher les documents juridiques officiels complets
@@ -4066,14 +3999,9 @@ function LegalPage({ type }) {
     return type === 'privacy' ? <NutriZenPrivacyPolicyPage /> : <NutriZenTermsOfServicePage />;
   }
 
-  // Si l'application demandée est WikiCard, afficher les documents juridiques officiels complets
-  if (appSlug === 'wikicard') {
-    return type === 'privacy' ? <WikiCardPrivacyPolicyPage /> : <WikiCardTermsOfServicePage />;
-  }
-
-  // Si l'application demandée est WordBuild / WorldBuildr, afficher les documents juridiques officiels complets
-  if (appSlug === 'wordbuild' || appSlug === 'worldbuild' || appSlug === 'worldbuildr' || appSlug === 'geosim') {
-    return type === 'privacy' ? <WordBuildPrivacyPolicyPage /> : <WordBuildTermsOfServicePage />;
+  // Projets abandonnés masqués -> redirection vers l'accueil
+  if (['geohunt', 'wikicard', 'wordbuild', 'worldbuild', 'worldbuildr', 'geosim'].includes(appSlug)) {
+    return <Navigate to="/" replace />;
   }
 
   const appInfo = legalApps[appSlug] || legalApps.walkmoney;
@@ -4292,43 +4220,6 @@ function MerchantDashboard({ user }) {
     fetchStores();
   }, [user]);
 
-  const handleTestSale = async (store) => {
-    alert("Simulation en cours... (Envoi de 50€ d'achat factice)");
-    try {
-      const meterId = store.stripe_meter_id;
-      // On masque l'obligation de Stripe pour la simulation Web pour ne pas bloquer si pas d'abonnement valide
-      // if(!meterId) throw new Error("Pas de meter_id Stripe trouvé pour ce magasin.");
-
-      const fakePurchase = 50.0;
-      const amountToBill = 2.50; // 50€ * 5% = 2.5€
-
-      // Appel Stripe Cloud Function commenté pour mode de test pur
-      // const reportFunc = httpsCallable(functions, 'reportCommission');
-      // await reportFunc({ subscriptionItemId: meterId, amountInCents: 250 });
-
-      await updateDoc(doc(db, "stores", store.id), {
-        current_month_debt: increment(amountToBill),
-        totalAmountSpentByUser: increment(fakePurchase)
-      });
-
-      alert("✅ Succès ! Achat simulé, facture mise à jour.");
-      window.location.reload();
-    } catch (e) {
-      alert("❌ Erreur de simulation: " + e.message);
-    }
-  };
-
-  const handlePayDebt = async (storeId, debt) => {
-    if (window.confirm(`Vous allez être redirigé pour payer ${debt.toFixed(2)}€.`)) {
-      await updateDoc(doc(db, "stores", storeId), {
-        current_month_debt: 0.0,
-        last_payment_date: serverTimestamp()
-      });
-      alert("Paiement reçu avec succès !");
-      window.location.reload();
-    }
-  };
-
   if (!user) return <Navigate to="/walkmoney/auth" replace />;
   if (loading) return <div style={pageStyle}>Chargement de votre espace...</div>;
 
@@ -4351,7 +4242,7 @@ function MerchantDashboard({ user }) {
                   <p style={{ color: '#94a3b8', margin: '0 0 15px 0', fontSize: '14px' }}>{store.address}</p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '18px' }}>{(store.cashback_rate * 100).toFixed(1)}% Cashback</div>
+                  <div style={{ color: '#10b981', fontWeight: 'bold', fontSize: '18px' }}>{((store.cashback_rate || 0) * 100).toFixed(1)}% Cashback</div>
                   {store.is_visibility_boost_enabled && <span style={{ color: '#c084fc', fontSize: '12px' }}>⚡ Boost x{store.lame_point_multiplier}</span>}
                   {store.is_gold_store_enabled && <span style={{ color: '#fbbf24', fontSize: '12px', marginLeft: '5px' }}>⭐ Gold</span>}
                 </div>
@@ -4374,23 +4265,22 @@ function MerchantDashboard({ user }) {
               </div>
 
               {/* FACTURE */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#334155', padding: '15px', borderRadius: '8px', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#334155', padding: '15px', borderRadius: '8px', marginBottom: '20px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
                   <span style={{ color: 'white' }}>Facture en cours : </span>
-                  <strong style={{ color: store.current_month_debt > 0 ? '#fbbf24' : '#10b981', fontSize: '18px' }}>
-                    {store.current_month_debt.toFixed(2)} €
+                  <strong style={{ color: (store.current_month_debt || 0) > 0 ? '#fbbf24' : '#10b981', fontSize: '18px' }}>
+                    {(store.current_month_debt || 0).toFixed(2)} €
                   </strong>
                 </div>
-                {store.current_month_debt > 5 && (
-                  <button onClick={() => handlePayDebt(store.id, store.current_month_debt)} style={{ ...btnPrimaryStyle, backgroundColor: '#fbbf24', color: 'black' }}>Régler</button>
-                )}
+                <span style={{ fontSize: '12px', color: store.subscription_status === 'active' ? '#10b981' : '#fbbf24', fontWeight: 'bold' }}>
+                  {store.subscription_status === 'active' ? '✓ Prélèvement automatique Stripe actif' : `Statut Stripe : ${store.subscription_status || 'en attente'}`}
+                </span>
               </div>
 
               {/* ACTIONS */}
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <button onClick={() => navigate(`/walkmoney/edit-store/${store.id}`)} style={{ ...btnOutlineStyle, flex: 1 }}>✏️ Modifier</button>
                 <button onClick={() => navigate(`/walkmoney/stats/${store.id}`)} style={{ ...btnOutlineStyle, flex: 1 }}>📊 Statistiques</button>
-                <button onClick={() => handleTestSale(store)} style={{ ...btnOutlineStyle, flex: 1, color: '#fbbf24', borderColor: '#fbbf24' }}>🐛 Simuler Achat</button>
               </div>
             </div>
           ))
@@ -4812,6 +4702,8 @@ function EditStorePage({ user }) {
   const { storeId } = useParams();
   const navigate = useNavigate();
   const [store, setStore] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
@@ -4827,10 +4719,15 @@ function EditStorePage({ user }) {
   const [loyaltyRules, setLoyaltyRules] = useState([]);
 
   useEffect(() => {
+    if (!user) return;
     const fetchStore = async () => {
       const docSnap = await getDoc(doc(db, "stores", storeId));
       if (docSnap.exists()) {
         const d = docSnap.data();
+        if (d.owner_id !== user.uid) {
+          navigate('/walkmoney/dashboard', { replace: true });
+          return;
+        }
         setStore(d);
         setName(d.name || '');
         setDesc(d.description || '');
@@ -4841,49 +4738,44 @@ function EditStorePage({ user }) {
         setSelectedMultiplier(d.lame_point_multiplier || 1.2);
         setEnablePremiumAdBoost(d.is_premium_ad_boost_enabled ?? false);
         setEnableGoldStore(d.is_gold_store_enabled ?? false);
-        setLoyaltyRules(d.loyalty_rules || []); // Charger les règles
+        setLoyaltyRules(d.loyalty_rules || []);
+      } else {
+        navigate('/walkmoney/dashboard', { replace: true });
       }
     };
     fetchStore();
-  }, [storeId]);
+  }, [storeId, user, navigate]);
 
   const handleSave = async (e) => {
     e.preventDefault();
-    let addedCost = 0.0;
-
-    if (enableGoldStore && !store.is_gold_store_enabled) addedCost += 5.0;
-    if (enableVisibilityBoost) {
-      const step = Math.round((selectedMultiplier - 1.1) * 10);
-      let currentCost = Math.max(2.0, Math.min(step * 2.0, 10.0));
-
-      if (!store.is_visibility_boost_enabled) {
-        addedCost += currentCost;
-      } else if (selectedMultiplier > store.lame_point_multiplier) {
-        const oldStep = Math.round((store.lame_point_multiplier - 1.1) * 10);
-        let oldCost = Math.max(2.0, oldStep * 2.0);
-        addedCost += (currentCost - oldCost);
-      }
-    }
+    if (!user || isSaving) return;
+    setIsSaving(true);
+    setErrorMsg('');
 
     try {
-      await updateDoc(doc(db, "stores", storeId), {
-        name, description: desc, phone,
-        is_cashback_enabled: enableCashback,
-        cashback_rate: enableCashback ? (cashbackRate / 100.0) : 0,
-        is_visibility_boost_enabled: enableVisibilityBoost,
-        lame_point_multiplier: enableVisibilityBoost ? parseFloat(selectedMultiplier) : 1.0,
-        is_premium_ad_boost_enabled: enablePremiumAdBoost && enableCashback,
-        is_gold_store_enabled: enableGoldStore && enableCashback,
-        loyalty_rules: enableCashback ? loyaltyRules : [], // Mettre à jour la fidélité
-        current_month_debt: increment(addedCost)
+      const updateStripeShopFunc = httpsCallable(functions, 'updateStripeShop');
+      await updateStripeShopFunc({
+        storeId,
+        name: name.trim(),
+        description: desc.trim(),
+        phone: phone.trim(),
+        enableCashback,
+        cashbackRate: enableCashback ? parseFloat(cashbackRate) : 0,
+        enableVisibilityBoost,
+        selectedMultiplier: enableVisibilityBoost ? parseFloat(selectedMultiplier) : 1.0,
+        enablePremiumAdBoost: enableCashback && enablePremiumAdBoost,
+        enableGoldStore: enableCashback && enableGoldStore,
+        loyaltyRules: enableCashback ? loyaltyRules : [],
       });
-      alert(`Mise à jour réussie. ${addedCost > 0 ? `+${addedCost}€ ajoutés à la facture en cours.` : ''}`);
       navigate('/walkmoney/dashboard');
     } catch (err) {
-      alert("Erreur: " + err.message);
+      setErrorMsg(err?.message || "Erreur lors de la mise à jour du magasin.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
+  if (!user) return <Navigate to="/walkmoney/auth" replace />;
   if (!store) return <div style={pageStyle}>Chargement...</div>;
 
   return (
@@ -4891,6 +4783,12 @@ function EditStorePage({ user }) {
       <div style={{ maxWidth: '600px', margin: '0 auto', backgroundColor: '#1e293b', padding: '30px', borderRadius: '12px' }}>
         <button onClick={() => navigate('/walkmoney/dashboard')} style={{ background: 'none', color: '#00bcd4', border: 'none', cursor: 'pointer', marginBottom: '20px' }}>&larr; Retour</button>
         <h1 style={{ color: 'white', marginBottom: '20px' }}>Modifier {store.name}</h1>
+
+        {errorMsg && (
+          <div role="alert" style={{ backgroundColor: '#fee2e2', color: '#b91c1c', padding: '12px', borderRadius: '8px', fontSize: '14px', marginBottom: '15px' }}>
+            {errorMsg}
+          </div>
+        )}
 
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Nom" style={inputStyle} required />
@@ -4901,21 +4799,33 @@ function EditStorePage({ user }) {
             <SwitchRow checked={enableCashback} onChange={setEnableCashback} title="Activer Cashback" subtitle="Offrir des récompenses" />
             {enableCashback && (
               <div style={{ marginTop: '10px' }}>
-                <input type="number" step="0.1" value={cashbackRate} onChange={e => setCashbackRate(e.target.value)} style={inputStyle} />
-                {/* INTÉGRATION COMPOSANT FIDÉLITÉ */}
+                <input type="number" step="0.1" min="1" max="100" value={cashbackRate} onChange={e => setCashbackRate(e.target.value)} style={inputStyle} />
                 <LoyaltyRulesManager rules={loyaltyRules} setRules={setLoyaltyRules} />
               </div>
             )}
           </div>
 
           <div style={{ backgroundColor: enableVisibilityBoost ? '#3b0764' : '#0f172a', padding: '15px', borderRadius: '8px' }}>
-            <SwitchRow checked={enableVisibilityBoost} onChange={setEnableVisibilityBoost} title="Boost Visibilité" subtitle="Apparaître en haut des défis" />
+            <SwitchRow checked={enableVisibilityBoost} onChange={setEnableVisibilityBoost} title="Boost Visibilité" subtitle="Apparaître en haut des défis (facturé via Stripe)" />
             {enableVisibilityBoost && (
-              <input type="range" min="1.2" max="1.6" step="0.1" value={selectedMultiplier} onChange={e => setSelectedMultiplier(e.target.value)} style={{ width: '100%', marginTop: '15px' }} />
+              <div style={{ marginTop: '10px' }}>
+                <div style={{ color: '#d8b4fe', fontWeight: 'bold', marginBottom: '6px' }}>Multiplicateur offert : x{selectedMultiplier}</div>
+                <input type="range" min="1.2" max="1.6" step="0.1" value={selectedMultiplier} onChange={e => setSelectedMultiplier(e.target.value)} style={{ width: '100%' }} />
+              </div>
             )}
           </div>
 
-          <button type="submit" style={{ ...btnPrimaryStyle, padding: '15px', marginTop: '10px' }}>Enregistrer les modifications</button>
+          {enableCashback && (
+            <div style={{ backgroundColor: '#0f172a', padding: '15px', borderRadius: '8px' }}>
+              <SwitchRow checked={enablePremiumAdBoost} onChange={setEnablePremiumAdBoost} title="Sponsoriser Boost Pub" subtitle="Gains x2 pour clients. Com passe à 40%." />
+              <hr style={{ borderColor: '#334155', margin: '15px 0' }} />
+              <SwitchRow checked={enableGoldStore} onChange={setEnableGoldStore} title="Visibilité Or + 1%" subtitle="Carte Or + 1% de cashback offert (5€/mois via Stripe)." />
+            </div>
+          )}
+
+          <button type="submit" disabled={isSaving} style={{ ...btnPrimaryStyle, padding: '15px', marginTop: '10px', opacity: isSaving ? 0.7 : 1 }}>
+            {isSaving ? "Synchronisation Stripe en cours..." : "Enregistrer les modifications"}
+          </button>
         </form>
       </div>
     </div>
@@ -4933,21 +4843,28 @@ function StoreStatsPage({ user }) {
   const [activeTab, setActiveTab] = useState('summary'); // 'summary' ou 'transactions'
 
   useEffect(() => {
+    if (!user) return;
     const fetchData = async () => {
-      // 1. Récupérer les données du magasin
+      // 1. Récupérer les données du magasin et vérifier la propriété
       const sDoc = await getDoc(doc(db, "stores", storeId));
-      if (sDoc.exists()) setStoreData(sDoc.data());
+      if (!sDoc.exists() || sDoc.data().owner_id !== user.uid) {
+        navigate('/walkmoney/dashboard', { replace: true });
+        return;
+      }
+      setStoreData(sDoc.data());
 
       // 2. Récupérer les transactions
       const q = query(collection(db, "stores", storeId, "store_transactions"), limit(100));
       const snap = await getDocs(q);
       const txs = [];
       snap.forEach(d => txs.push({ id: d.id, ...d.data() }));
-      txs.sort((a, b) => b.timestamp?.toMillis() - a.timestamp?.toMillis());
+      txs.sort((a, b) => (b.timestamp?.toMillis() || 0) - (a.timestamp?.toMillis() || 0));
       setTransactions(txs);
     };
     fetchData();
-  }, [storeId]);
+  }, [storeId, user, navigate]);
+
+  if (!user) return <Navigate to="/walkmoney/auth" replace />;
 
   // Fonction pour calculer le Top 5 Clients
   const getTopClients = () => {
@@ -5129,7 +5046,8 @@ function App() {
         <Route path="/daytalia" element={<DaytaliaPage />} />
         <Route path="/quizbot" element={<QuizBotPage />} />
         <Route path="/quizqi" element={<QuizBotPage />} />
-        <Route path="/geohunt" element={<GeoHuntPage />} />
+        <Route path="/geohunt" element={<Navigate to="/" replace />} />
+        <Route path="/geohunt/*" element={<Navigate to="/" replace />} />
         <Route path="/playfun" element={<PlayfunPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
@@ -5147,11 +5065,6 @@ function App() {
         <Route path="/quizqi/eula" element={<QuizBotTermsOfServicePage />} />
         <Route path="/quizqi/politique-de-confidentialite" element={<QuizBotPrivacyPolicyPage />} />
         <Route path="/quizqi/conditions-dutilisation" element={<QuizBotTermsOfServicePage />} />
-        <Route path="/geohunt/privacy" element={<GeoHuntPrivacyPolicyPage />} />
-        <Route path="/geohunt/terms" element={<GeoHuntTermsOfServicePage />} />
-        <Route path="/geohunt/eula" element={<GeoHuntTermsOfServicePage />} />
-        <Route path="/geohunt/politique-de-confidentialite" element={<GeoHuntPrivacyPolicyPage />} />
-        <Route path="/geohunt/conditions-dutilisation" element={<GeoHuntTermsOfServicePage />} />
         <Route path="/playfun/privacy" element={<PlayfunPrivacyPolicyPage />} />
         <Route path="/playfun/terms" element={<PlayfunTermsOfServicePage />} />
         <Route path="/playfun/eula" element={<PlayfunTermsOfServicePage />} />
@@ -5177,48 +5090,12 @@ function App() {
         <Route path="/projetcalo/politique-de-confidentialite" element={<NutriZenPrivacyPolicyPage />} />
         <Route path="/projetcalo/conditions-dutilisation" element={<NutriZenTermsOfServicePage />} />
 
-        {/* WIKICARD (Wikipedia TCG) */}
-        <Route path="/wikicard" element={<WikiCardPage />} />
-        <Route path="/wikicard/legal" element={<WikiCardLegalDocsPage />} />
-        <Route path="/wikicard/privacy" element={<WikiCardPrivacyPolicyPage />} />
-        <Route path="/wikicard/terms" element={<WikiCardTermsOfServicePage />} />
-        <Route path="/wikicard/eula" element={<WikiCardEulaPage />} />
-        <Route path="/wikicard/cgu" element={<WikiCardTermsOfServicePage />} />
-        <Route path="/wikicard/politique-de-confidentialite" element={<WikiCardPrivacyPolicyPage />} />
-        <Route path="/wikicard/conditions-dutilisation" element={<WikiCardTermsOfServicePage />} />
-
-        {/* WORDBUILD (Projet WorldBuildr) */}
-        <Route path="/wordbuild" element={<WordBuildPage />} />
-        <Route path="/worldbuild" element={<WordBuildPage />} />
-        <Route path="/worldbuildr" element={<WordBuildPage />} />
-        <Route path="/geosim" element={<Navigate to="/wordbuild" replace />} />
-        <Route path="/wordbuild/legal" element={<WordBuildLegalDocsPage />} />
-        <Route path="/wordbuild/privacy" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/wordbuild/terms" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/wordbuild/eula" element={<WordBuildEulaPage />} />
-        <Route path="/wordbuild/cgu" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/wordbuild/politique-de-confidentialite" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/wordbuild/conditions-dutilisation" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuild/legal" element={<WordBuildLegalDocsPage />} />
-        <Route path="/worldbuild/privacy" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/worldbuild/terms" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuild/eula" element={<WordBuildEulaPage />} />
-        <Route path="/worldbuild/cgu" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuild/politique-de-confidentialite" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/worldbuild/conditions-dutilisation" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuildr/legal" element={<WordBuildLegalDocsPage />} />
-        <Route path="/worldbuildr/privacy" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/worldbuildr/terms" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuildr/eula" element={<WordBuildEulaPage />} />
-        <Route path="/worldbuildr/cgu" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/worldbuildr/politique-de-confidentialite" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/worldbuildr/conditions-dutilisation" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/geosim/privacy" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/geosim/terms" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/geosim/eula" element={<WordBuildEulaPage />} />
-        <Route path="/geosim/cgu" element={<WordBuildTermsOfServicePage />} />
-        <Route path="/geosim/politique-de-confidentialite" element={<WordBuildPrivacyPolicyPage />} />
-        <Route path="/geosim/conditions-dutilisation" element={<WordBuildTermsOfServicePage />} />
+        {/* PROJETS ABANDONNÉS MASQUÉS (WikiCard & WordBuild) */}
+        <Route path="/wikicard/*" element={<Navigate to="/" replace />} />
+        <Route path="/wordbuild/*" element={<Navigate to="/" replace />} />
+        <Route path="/worldbuild/*" element={<Navigate to="/" replace />} />
+        <Route path="/worldbuildr/*" element={<Navigate to="/" replace />} />
+        <Route path="/geosim/*" element={<Navigate to="/" replace />} />
 
         <Route path="/legal/politique-de-confidentialite" element={<LegalIndexPage type="privacy" />} />
         <Route path="/legal/conditions-dutilisation" element={<LegalIndexPage type="terms" />} />
