@@ -737,10 +737,10 @@ function DaytaliaPage() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <Link to="/privacy" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6', color: '#ffffff' }}>
+            <Link to="/daytalia/privacy" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6', color: '#ffffff' }}>
               Politique de Confidentialité
             </Link>
-            <Link to="/terms" style={{ ...btnOutlineStyle, borderColor: '#f472b6', color: '#f472b6' }}>
+            <Link to="/daytalia/terms" style={{ ...btnOutlineStyle, borderColor: '#f472b6', color: '#f472b6' }}>
               Conditions Générales (EULA)
             </Link>
           </div>
@@ -752,7 +752,7 @@ function DaytaliaPage() {
 }
 
 // ==========================================
-// 🔒 PAGE : POLITIQUE DE CONFIDENTIALITÉ (/privacy)
+// 🔒 PAGE : POLITIQUE DE CONFIDENTIALITÉ (/daytalia/privacy)
 // ==========================================
 function PrivacyPolicyPage() {
   return (
@@ -915,7 +915,7 @@ function PrivacyPolicyPage() {
           </div>
 
           <div style={{ marginTop: '36px', paddingTop: '24px', borderTop: '1px solid #334155', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-            <Link to="/terms" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6' }}>
+            <Link to="/daytalia/terms" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6' }}>
               Voir les Conditions Générales (EULA) →
             </Link>
             <Link to="/" style={btnOutlineStyle}>
@@ -1073,7 +1073,7 @@ function TermsOfServicePage() {
           </div>
 
           <div style={{ marginTop: '36px', paddingTop: '24px', borderTop: '1px solid #334155', display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-            <Link to="/privacy" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6' }}>
+            <Link to="/daytalia/privacy" style={{ ...btnPrimaryStyle, backgroundColor: '#f472b6' }}>
               Voir la Politique de Confidentialité →
             </Link>
             <Link to="/" style={btnOutlineStyle}>
@@ -5049,8 +5049,8 @@ function App() {
         <Route path="/geohunt" element={<Navigate to="/" replace />} />
         <Route path="/geohunt/*" element={<Navigate to="/" replace />} />
         <Route path="/playfun" element={<PlayfunPage />} />
-        <Route path="/privacy" element={<PrivacyPolicyPage />} />
-        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/privacy" element={<Navigate to="/daytalia/privacy" replace />} />
+        <Route path="/terms" element={<Navigate to="/daytalia/terms" replace />} />
         <Route path="/daytalia/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/daytalia/terms" element={<TermsOfServicePage />} />
         <Route path="/daytalia/politique-de-confidentialite" element={<PrivacyPolicyPage />} />
